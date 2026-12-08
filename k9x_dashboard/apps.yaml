@@ -244,6 +244,19 @@
   category: security
   column: 2
 
+# Docling Serve (internal, 2026-12-08): document conversion (PDF, scans, Office -> structured text) on PowerAI,
+# used by DAS through K9-AIF's DoclingParser. Third-party (IBM's Docling project), not built on K9-AIF, so rack A1.
+# Rebuild: scripts repo, docling/ubuntu/build-run.sh. Placed 9th in column 2, across from PostgreSQL (Ravi).
+# probe: docling -> GET {DOCLING_URL}/health answers {"status":"ok"} (verified 2026-12-08 by body; an unknown path
+# is a JSON 404). DOCLING_URL in .env; unset shows unknown. Its address is never put on the page or in this file.
+- name: Docling
+  slug: docling
+  description: Document conversion (PDF, scans, Office) to structured text for agents; IBM's open-source Docling Serve
+  plate: internal · tools
+  probe: docling
+  category: infrastructure
+  column: 2
+
 # K9X Rules Engine (internal, 2026-11-17): the GoRules agent (k9x-ecosystem/k9x_rules_engine), decision models for
 # K9-AIF rules adapters (GoRulesAdapter). LAN only, no login. probe: rules -> GET {K9X_RULES_ENGINE_URL}/api/health
 # answers "healthy" (.env; unset shows unknown). Its address is never put on the page or in this file.
