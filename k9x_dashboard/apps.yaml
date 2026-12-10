@@ -144,6 +144,21 @@
   category: infrastructure
   column: 1
 
+# Granite Embedding 748M Vision R2 (2026-12-10): page search from page images, on PowerAI's RTX 5090 (capped at 10%
+# of the GPU), port 11436, LAN only. Third-party IBM model, not built on K9-AIF, so rack A1 under Docling (Ravi:
+# PowerAI units in the top rack). Rebuild: scripts repo, docling/ubuntu/embedding/build-run.sh.
+# probe: http -> GET {GRANITE_EMBED_URL}/health, 200 with "ok". GRANITE_EMBED_URL in .env; never on the page.
+- name: Granite Embedding
+  slug: granite-embedding
+  description: Finds the right page straight from its image (Vision R2); IBM's Granite model on the RTX 5090
+  plate: internal · embedding
+  probe: http
+  probe_env: GRANITE_EMBED_URL
+  probe_path: /health
+  probe_expect: '"ok"'
+  category: infrastructure
+  column: 1
+
 # K9X Inspector: continuous conformance for K9-AIF solutions (k9-aif >= 1.15
 # k9_inspect rules). inspector.k9x.ai runs the real instance (:8115) with an
 # admin login and a demo login (demo/demo). /api/health is public and returns
@@ -270,10 +285,10 @@
   column: 2
 
 
-# Rack M5 (2026-12-10, Ravi): the Mac mini M5 Pro, which serves IBM's three Granite document models to PowerAI over
+# Rack M5 (2026-12-10, Ravi): the Mac mini M5 Pro, which serves IBM's Granite Docling and Granite Vision to PowerAI over
 # the LAN (scripts repo, docling/mini/). Third-party models, not built on K9-AIF. category: m5 puts them in their
 # own rack. probe: http -> GET {env var probe_env}{probe_path}, up when 200 and the body contains probe_expect;
-# the env var unset shows unknown. Granite Embedding runs on PowerAI (2026-12-10: the Mac holds Docling + Vision). Addresses stay in .env, never on the page.
+# the env var unset shows unknown. Granite Embedding runs on PowerAI, so it sits in rack A1 (2026-12-10, Ravi). Addresses stay in .env, never on the page.
 - name: Granite Docling
   slug: granite-docling
   description: Converts a whole document into structured content (DocLang, Markdown, tables) on the Apple GPU; IBM's Docling Serve
@@ -295,14 +310,3 @@
   probe_expect: ''
   category: m5
   column: 2
-
-- name: Granite Embedding
-  slug: granite-embedding
-  description: Finds the right page straight from its image (Vision R2); runs on PowerAI's RTX 5090, capped at 10% of the GPU
-  plate: powerai · embedding
-  probe: http
-  probe_env: GRANITE_EMBED_URL
-  probe_path: /health
-  probe_expect: ''
-  category: m5
-  column: 1
