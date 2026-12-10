@@ -107,12 +107,13 @@
   column: 1
 
 # Weather Assist (OpenAI) (2026-11-16): openai.k9x.ai, OpenAI Agents SDK agents governed by K9-AIF's adapter.
+# Since 2026-12-10 at examples.k9x.ai/openai (openai.k9x.ai removed from the tunnel; the app runs with BASE_PATH=/openai).
 # /health is public: 200 {"status": "ok"} when the demo's model server answers, 503 when it doesn't (verified by
 # body); /api/health needs a session.
 - name: Weather Assist (OpenAI)
   slug: openai
   description: OpenAI Agents SDK agents governed by K9-AIF. Zero Trust per agent turn, k9x Shield on every tool call, result and reply, the K9 Model Router choosing each model
-  url_prod: https://openai.k9x.ai
+  url_prod: https://examples.k9x.ai/openai
   url_local: http://localhost:8003
   repo_url: https://github.com/k9aif/examples/tree/main/k9x_openai_bedrock/openai
   health_path: /health
