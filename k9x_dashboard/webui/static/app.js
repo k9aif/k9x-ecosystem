@@ -65,12 +65,15 @@ function renderCatalog(apps) {
   if (!apps.length) { el.innerHTML = `<p class="muted pad">No applications configured.</p>`; return; }
   // K9X components above; applications built on the framework (category: solution) in their own band below.
   const solutions = apps.filter((a) => a.category === "solution");
-  const components = apps.filter((a) => a.category !== "solution");
+  const m5 = apps.filter((a) => a.category === "m5");            // the Mac mini's Granite models, rack M5
+  const components = apps.filter((a) => a.category !== "solution" && a.category !== "m5");
   el.innerHTML = twoColumns(components);
   document.getElementById("solution-units").innerHTML = twoColumns(solutions);
+  const m5El = document.getElementById("m5-units");
+  if (m5El) m5El.innerHTML = m5.length ? twoColumns(m5) : `<p class="muted pad">No units configured.</p>`;
   const up = apps.filter((a) => a.status === "up").length, down = apps.filter((a) => a.status === "down").length;
   document.getElementById("rack-summary").innerHTML =
-    `<b>${components.length}</b> components · <b>${solutions.length}</b> solutions · <b>${up}</b> online` +
+    `<b>${components.length}</b> components · <b>${solutions.length}</b> solutions · <b>${m5.length}</b> models · <b>${up}</b> online` +
     `${down ? ` · <b style="color:var(--down)">${down} down</b>` : ""}`;
 }
 
@@ -172,11 +175,12 @@ function coreColor(i, n) {
   return `hsl(${hue}, 85%, 60%)`;
 }
 
-function drawCpu(d) {
-  const cv = document.getElementById("cpu-chart"), foot = document.getElementById("cpu-foot"), avgEl = document.getElementById("cpu-avg");
+function drawCpu(d, prefix = "") {
+  const cv = document.getElementById(prefix + "cpu-chart"), foot = document.getElementById(prefix + "cpu-foot"),
+        avgEl = document.getElementById(prefix + "cpu-avg");
   if (!cv) return;
   if (!d.available || !d.samples || d.samples.length < 2) {
-    foot.textContent = d.available ? "Collecting… (first points in a few seconds)" : "Per-core graph runs on the Linux host";
+    foot.textContent = d.available ? "Collecting… (first points in a few seconds)" : (d.reason || "Per-core graph runs on the Linux host");
     avgEl.textContent = "";
     return;
   }
@@ -207,6 +211,36 @@ function drawCpu(d) {
 async function pollCpu() {
   try { drawCpu(await api("/api/cpu-history")); }
   catch (e) { drawCpu({ available: false }); }
+}
+
+// ── the Mac mini M5 Pro: its own telemetry server on the LAN (proxied by /api/mini-telemetry) ──
+function renderMiniTelemetry(d) {
+  const el = document.getElementById("mini-telemetry"), led = document.getElementById("mini-led");
+  if (!el) return;
+  if (d.error) {
+    el.innerHTML = `<div class="offline">Telemetry unreachable</div>`;
+    if (led) led.className = "led down";
+    return;
+  }
+  if (led) led.className = "led up";
+  const sub = document.getElementById("mini-sub");
+  if (sub && d.chip) sub.textContent = `${d.chip} · ${d.cores} cores (${d.perfCores}P + ${d.effCores}E) · Granite models`;
+  const g = d.gpu || {}, m = d.memory || {};
+  const memPct = m.totalMiB ? (m.usedMiB / m.totalMiB) * 100 : null;
+  let html = "";
+  html += meter("GPU load", `${g.utilizationPct ?? "--"}%`, g.utilizationPct, g.utilizationPct >= 90 ? "warn" : "");
+  if (g.allocMiB != null && m.totalMiB)
+    html += meter("GPU memory", `${(g.allocMiB / 1024).toFixed(1)} GB in use`, (g.allocMiB / m.totalMiB) * 100, "");
+  html += meter("CPU load", `${d.cpuLoadPct ?? "--"}%`, d.cpuLoadPct, d.cpuLoadPct >= 90 ? "warn" : "");
+  if (m.totalMiB)
+    html += meter("Unified memory", `${(m.usedMiB / 1024).toFixed(1)} / ${(m.totalMiB / 1024).toFixed(0)} GB`,
+                  memPct, memPct != null && memPct >= 90 ? "warn" : "");
+  el.innerHTML = html;
+}
+
+async function pollMini() {
+  try { renderMiniTelemetry(await api("/api/mini-telemetry")); } catch (e) { renderMiniTelemetry({ error: e.message }); }
+  try { drawCpu(await api("/api/mini-cpu-history"), "mini-"); } catch (e) { drawCpu({ available: false }, "mini-"); }
 }
 
 async function pollGpuTelemetry() {
@@ -305,6 +339,8 @@ async function init() {
   setInterval(pollGpuTelemetry, 3000);
   pollCpu();
   setInterval(pollCpu, 2000);
+  pollMini();
+  setInterval(pollMini, 3000);
 }
 
 init();

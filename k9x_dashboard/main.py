@@ -25,6 +25,7 @@ from backend.hil_snapshot import get_hil_snapshot
 from backend.forum_snapshot import get_forum_snapshot
 from backend.gpu_telemetry import get_telemetry as get_gpu_telemetry
 from backend import cpu_history
+from backend import mini_telemetry
 
 _ROOT   = Path(__file__).resolve().parent
 _WEBUI  = _ROOT / "webui"
@@ -70,6 +71,16 @@ def cpu_history_api():
 @app.get("/api/gpu-telemetry")
 def gpu_telemetry():
     return get_gpu_telemetry()
+
+
+@app.get("/api/mini-telemetry")
+def mini_telemetry_api():
+    return mini_telemetry.telemetry()
+
+
+@app.get("/api/mini-cpu-history")
+def mini_cpu_history_api():
+    return mini_telemetry.cpu_history()
 
 
 def _versioned(match: re.Match) -> str:

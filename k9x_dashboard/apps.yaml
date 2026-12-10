@@ -268,3 +268,40 @@
   category: infrastructure
   column: 2
 
+
+# Rack M5 (2026-12-10, Ravi): the Mac mini M5 Pro, which serves IBM's three Granite document models to PowerAI over
+# the LAN (scripts repo, docling/mini/). Third-party models, not built on K9-AIF. category: m5 puts them in their
+# own rack. probe: http -> GET {env var probe_env}{probe_path}, up when 200 and the body contains probe_expect;
+# the env var unset shows unknown (Granite Embedding: not started yet). Addresses stay in .env, never on the page.
+- name: Granite Docling
+  slug: granite-docling
+  description: Converts a whole document into structured content (DocLang, Markdown, tables) on the Apple GPU; IBM's Docling Serve
+  plate: mac mini · docling
+  probe: http
+  probe_env: MINI_DOCLING_URL
+  probe_path: /health
+  probe_expect: '"ok"'
+  category: m5
+  column: 1
+
+- name: Granite Vision
+  slug: granite-vision
+  description: Reads charts, tables, forms and dense layouts from page images; returns the fields as JSON
+  plate: mac mini · vision
+  probe: http
+  probe_env: GRANITE_VISION_URL
+  probe_path: /health
+  probe_expect: ''
+  category: m5
+  column: 2
+
+- name: Granite Embedding
+  slug: granite-embedding
+  description: Finds the right page straight from its image (Vision R2); planned, not started yet
+  plate: mac mini · embedding
+  probe: http
+  probe_env: GRANITE_EMBED_URL
+  probe_path: /health
+  probe_expect: ''
+  category: m5
+  column: 1

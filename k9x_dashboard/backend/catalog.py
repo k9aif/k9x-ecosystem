@@ -78,6 +78,20 @@ def _probe_internal(kind: str) -> str:
     return "unknown"
 
 
+def _probe_http(app: Dict[str, Any]) -> str:
+    """probe: http -> GET {os.environ[probe_env]}{probe_path}: up when 200 and the body contains probe_expect.
+    Env var unset: unknown (e.g. a model not started yet)."""
+    import os
+    url = os.getenv(app.get("probe_env") or "", "").strip()
+    if not url:
+        return "unknown"
+    try:
+        resp = requests.get(url.rstrip("/") + (app.get("probe_path") or "/health"), timeout=3.0)
+        return "up" if resp.status_code == 200 and (app.get("probe_expect") or "") in resp.text else "down"
+    except Exception:
+        return "down"
+
+
 def get_catalog_with_status() -> List[Dict[str, Any]]:
     now = time.monotonic()
     if _cache["data"] is not None and (now - _cache["ts"]) < _CACHE_TTL:
@@ -92,7 +106,7 @@ def get_catalog_with_status() -> List[Dict[str, Any]]:
         if app.get("probe"):
             # Internal infrastructure (database, MCP server): checked from here, on the intranet; its address
             # stays in .env and never reaches the page.
-            status = _probe_internal(app["probe"])
+            status = _probe_http(app) if app["probe"] == "http" else _probe_internal(app["probe"])
             app = {k: v for k, v in app.items() if k not in ("url_prod", "url_local")}
         elif app.get("repo_url") and not app.get("url_prod"):
             # Download-and-run tool: nothing hosted to probe (a url_local on
