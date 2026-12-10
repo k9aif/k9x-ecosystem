@@ -145,8 +145,8 @@
   column: 1
 
 # Granite Embedding 748M Vision R2 (2026-12-10): page search from page images, on PowerAI's RTX 5090 (capped at 10%
-# of the GPU), port 11436, LAN only. Third-party IBM model, not built on K9-AIF, so rack A1 under Docling (Ravi:
-# PowerAI units in the top rack). Rebuild: scripts repo, docling/ubuntu/embedding/build-run.sh.
+# of the GPU), port 11436, LAN only. Third-party IBM model, not built on K9-AIF, so rack A1, right column, next to Docling
+# (Ravi: PowerAI units in the top rack; the right column balances it). Rebuild: scripts repo, docling/ubuntu/embedding/build-run.sh.
 # probe: http -> GET {GRANITE_EMBED_URL}/health, 200 with "ok". GRANITE_EMBED_URL in .env; never on the page.
 - name: Granite Embedding
   slug: granite-embedding
@@ -157,7 +157,7 @@
   probe_path: /health
   probe_expect: '"ok"'
   category: infrastructure
-  column: 1
+  column: 2
 
 # K9X Inspector: continuous conformance for K9-AIF solutions (k9-aif >= 1.15
 # k9_inspect rules). inspector.k9x.ai runs the real instance (:8115) with an
