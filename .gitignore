@@ -25,3 +25,6 @@ k9x_streams/
 
 # k9x_deploy is its own git repo (k9aif/k9x-deploy)
 k9x_deploy/
+
+# k9x_signals is its own git repo (k9aif/k9x-signals)
+k9x_signals/
